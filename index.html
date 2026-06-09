@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Undangan Pernikahan — Raka & Dinda</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323:wght@400&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #0a0a1a;
+  font-family: 'Press Start 2P', monospace;
+  touch-action: none;
+}
+
+body {
+  min-height: 100dvh;
+}
+
+/* TITLE SCREEN */
+#title-screen {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at top, rgba(255, 215, 0, 0.14), transparent 34%),
+    linear-gradient(180deg, #15152f, #070714);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  z-index: 100;
+  padding: 24px;
+  text-align: center;
+}
+
+#title-screen h1 {
+  font-size: clamp(15px, 4vw, 24px);
+  color: #FFD700;
+  text-shadow: 4px 4px 0 #8B6914, 0 0 26px #FFD70088;
+  line-height: 1.8;
+  animation: titleFloat 2s ease-in-out infinite;
+}
+
+@keyframes titleFloat {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+#title-screen .hearts {
+  font-size: clamp(28px, 8vw, 42px);
+  animation: heartPulse 1s ease-in-out infinite;
+}
+
+@keyframes heartPulse {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
+}
+
+#title-screen .subtitle {
+  font-family: 'VT323', monospace;
+  font-size: clamp(20px, 5.5vw, 28px);
+  color: #d0d0e8;
+  line-height: 1.25;
+  max-width: 480px;
+}
+
+#title-screen .start-btn {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(11px, 3.5vw, 14px);
+  color: #fff;
+  background: #e03060;
+  border: 4px solid #ff6090;
+  padding: 15px 28px;
+  cursor: pointer;
+  image-rendering: pixelated;
+  box-shadow: 0 8px 0 #801838, 0 0 22px rgba(224, 48, 96, 0.55);
+  transform: translateY(0);
+  animation: startPulse 1.4s ease-in-out infinite;
+  min-width: 190px;
+  border-radius: 8px;
+}
+
+#title-screen .start-btn:active {
+  transform: translateY(6px);
+  box-shadow: 0 2px 0 #801838;
+}
+
+@keyframes startPulse {
+  0%,100% { filter: brightness(1); }
+  50% { filter: brightness(1.25); }
+}
+
+/* GAME WRAPPER */
+#game-wrap {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  width: 100vw;
+  height: 100dvh;
+  background: #050515;
+  overflow: hidden;
+}
+
+/* HUD */
+#hud {
+  width: 100%;
+  max-width: 960px;
+  min-height: 48px;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #111;
+  border-bottom: 2px solid #333;
+  flex-shrink: 0;
+  gap: 12px;
+}
+
+#hud .hud-title {
+  font-size: 9px;
+  color: #FFD700;
+  white-space: nowrap;
+}
+
+#hud .hud-hint {
+  font-family: 'VT323', monospace;
+  font-size: 19px;
+  color: #88aaff;
+  white-space: nowrap;
+}
+
+#hud .hud-stage {
+  color: #ff8fb3;
+}
+
+/* CANVAS AREA */
+#stage-shell {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255,255,255,0.06), transparent 35%),
+    #050515;
+}
+
+#gameCanvas {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  aspect-ratio: 16 / 9;
+  image-rendering: pixelated;
+  border: 2px solid #222;
+  background: #0a0a2a;
+  touch-action: none;
+  border-radius: 8px;
+}
+
+/* DIALOG BOX */
+#dialog {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 960px;
+  background: #0d0d2b;
+  border-top: 4px solid #FFD700;
+  border-left: 4px solid #FFD700;
+  border-right: 4px solid #FFD700;
+  padding: 20px 22px 18px;
+  z-index: 80;
+  animation: slideUp 0.2s ease-out;
+  cursor: pointer;
+  border-radius: 12px 12px 0 0;
+}
+
+@keyframes slideUp {
+  from { transform: translateX(-50%) translateY(100%); }
+  to   { transform: translateX(-50%) translateY(0); }
+}
+
+#dialog .dlg-header {
+  font-size: 10px;
+  color: #FFD700;
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#dialog .dlg-header::before {
+  content: '▶';
+  color: #e03060;
+  font-size: 10px;
+}
+
+#dialog .dlg-body {
+  font-family: 'VT323', monospace;
+  font-size: clamp(21px, 5vw, 28px);
+  color: #eee;
+  line-height: 1.35;
+  min-height: 80px;
+  white-space: pre-line;
+}
+
+#dialog .dlg-close {
+  text-align: right;
+  font-size: 9px;
+  color: #aaa;
+  margin-top: 12px;
+  animation: softBlink 1s step-end infinite;
+}
+
+@keyframes softBlink {
+  0%,100% { opacity: 1; }
+  50% { opacity: .45; }
+}
+
+/* STAGE TOAST */
+#stage-toast {
+  position: fixed;
+  top: 64px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-20px);
+  background: rgba(8, 8, 24, 0.92);
+  border: 3px solid #FFD700;
+  color: #FFD700;
+  padding: 12px 16px;
+  font-size: 9px;
+  z-index: 75;
+  opacity: 0;
+  pointer-events: none;
+  text-align: center;
+  line-height: 1.7;
+  box-shadow: 0 0 24px rgba(255, 215, 0, 0.3);
+  transition: 0.25s ease;
+  border-radius: 6px;
+}
+
+#stage-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* MOBILE CONTROLS */
+#mobile-ctrl {
+  display: none;
+  width: 100%;
+  max-width: 960px;
+  padding: 10px 18px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(10, 10, 26, 0.96);
+  border-top: 2px solid #222;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 70;
+  flex-shrink: 0;
+}
+
+.ctrl-dpad {
+  display: flex;
+  gap: 10px;
+}
+
+.ctrl-btn,
+.ctrl-enter {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
+}
+
+.ctrl-btn {
+  width: 58px;
+  height: 52px;
+  background: #1a1a3a;
+  border: 2px solid #555;
+  color: #fff;
+  font-size: 24px;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ctrl-btn:active,
+.ctrl-btn.is-pressed {
+  background: #3a3a5a;
+  transform: scale(0.96);
+}
+
+.ctrl-enter {
+  background: #e03060;
+  border: 3px solid #ff6090;
+  color: #fff;
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  padding: 15px 18px;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.45;
+  min-width: 104px;
+  box-shadow: 0 5px 0 #801838;
+}
+
+.ctrl-enter:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #801838;
+}
+
+/* FINAL INVITATION */
+#final-card {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  background:
+    radial-gradient(circle at top, rgba(255, 215, 0, 0.18), transparent 35%),
+    rgba(5, 5, 20, 0.96);
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.invite-box {
+  width: min(520px, 100%);
+  background: #11112e;
+  border: 4px solid #FFD700;
+  box-shadow:
+    0 0 0 5px #553f00,
+    0 0 36px rgba(255, 215, 0, 0.28);
+  padding: 24px;
+  text-align: center;
+  color: #fff;
+  border-radius: 12px;
+}
+
+.invite-box .mini {
+  font-family: 'VT323', monospace;
+  color: #ffb3cc;
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+
+.invite-box h2 {
+  color: #FFD700;
+  font-size: clamp(16px, 5vw, 24px);
+  line-height: 1.7;
+  margin-bottom: 16px;
+  text-shadow: 3px 3px 0 #6c5100;
+}
+
+.invite-box p {
+  font-family: 'VT323', monospace;
+  font-size: clamp(21px, 5vw, 27px);
+  color: #e9e9ff;
+  line-height: 1.35;
+  margin-bottom: 14px;
+}
+
+.invite-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.invite-actions button,
+.invite-actions a {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 9px;
+  border: 3px solid #ff6090;
+  background: #e03060;
+  color: #fff;
+  padding: 13px 14px;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #801838;
+  border-radius: 8px;
+}
+
+.invite-actions button:active,
+.invite-actions a:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #801838;
+}
+
+/* MOBILE RESPONSIVE MEDIA */
+@media (max-width: 768px), (hover: none) and (pointer: coarse) {
+  #mobile-ctrl {
+    display: flex;
+  }
+
+  #hud {
+    min-height: 44px;
+    padding: 9px 12px;
+  }
+
+  #hud .hud-title {
+    font-size: 8px;
+  }
+
+  #hud .hud-hint {
+    display: none;
+  }
+
+  #stage-shell {
+    padding: 6px 0;
+  }
+
+  #dialog {
+    padding: 18px 18px calc(18px + env(safe-area-inset-bottom));
+    border-left: 0;
+    border-right: 0;
+  }
+
+  body.dialog-open #mobile-ctrl {
+    display: none;
+  }
+
+  #title-screen {
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .invite-box {
+    padding: 20px 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .ctrl-btn {
+    width: 52px;
+    height: 48px;
+  }
+
+  .ctrl-enter {
+    min-width: 94px;
+    padding: 13px 14px;
+    font-size: 8px;
+  }
+
+  #dialog .dlg-header {
+    font-size: 9px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- TITLE SCREEN -->
+<div id="title-screen">
+  <div class="hearts">💍 💒 💍</div>
+  <h1>RAKA & DINDA<br>WEDDING QUEST</h1>
+  <div class="subtitle">~ Undangan Pernikahan ~</div>
+  <div class="subtitle">
+    Jalan terus ke kanan untuk pindah stage.<br>
+    Tekan ENTER atau tap objek untuk membaca info.
+  </div>
+  <button class="start-btn" id="startBtn">▶ MULAI</button>
+</div>
+
+<!-- GAME WRAPPER -->
+<div id="game-wrap">
+  <div id="hud">
+    <span class="hud-title">💒 <span id="hud-stage">STAGE 1</span> — RAKA & DINDA</span>
+    <span class="hud-hint">← → gerak | ENTER / klik objek | jalan ke kanan</span>
+  </div>
+
+  <div id="stage-shell">
+    <canvas id="gameCanvas" width="960" height="540"></canvas>
+  </div>
+
+  <div id="stage-toast"></div>
+
+  <!-- Dialog Box -->
+  <div id="dialog">
+    <div class="dlg-header" id="dlg-header">INFO</div>
+    <div class="dlg-body" id="dlg-body"></div>
+    <div class="dlg-close">[ TAP / ENTER untuk lanjut ]</div>
+  </div>
+
+  <!-- Mobile Controls -->
+  <div id="mobile-ctrl">
+    <div class="ctrl-dpad">
+      <div class="ctrl-btn" id="btn-left">◀</div>
+      <div class="ctrl-btn" id="btn-right">▶</div>
+    </div>
+
+    <div class="ctrl-enter" id="btn-enter">
+      ENTER<br>✦
+    </div>
+  </div>
+</div>
+
+<!-- FINAL INVITATION -->
+<div id="final-card">
+  <div class="invite-box">
+    <div class="mini">💌 YOU ARE INVITED 💌</div>
+    <h2>RAKA PRATAMA<br>&<br>DINDA AULIA</h2>
+
+    <p>
+      Dengan penuh rasa syukur,<br>
+      kami mengundang Bapak/Ibu/Saudara/i<br>
+      untuk hadir di acara pernikahan kami.
+    </p>
+
+    <p>
+      📅 Sabtu, 12 Juli 2025<br>
+      🕗 Akad: 08.00 WIB<br>
+      🎉 Resepsi: 11.00 WIB
+    </p>
+
+    <p>
+      📍 Grand Ballroom Sakura<br>
+      Jl. Mawar Indah No. 25<br>
+      Jakarta Selatan
+    </p>
+
+    <div class="invite-actions">
+      <a href="https://www.google.com/maps/search/?api=1&query=Grand+Ballroom+Sakura+Jakarta+Selatan" target="_blank">BUKA MAPS</a>
+      <button id="replayBtn">MAIN LAGI</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// =======================
+// DATA UNDANGAN
+// =======================
+const INFO = {
+  mempelai: {
+    title: "💍 MEMPELAI",
+    lines: [
+      "RAKA PRATAMA",
+      "Putra pertama dari",
+      "Bpk. Hendra & Ibu Sari",
+      "",
+      "DINDA AULIA",
+      "Putri kedua dari",
+      "Bpk. Anton & Ibu Maya"
+    ]
+  },
+  kisah: {
+    title: "💕 CERITA SINGKAT",
+    lines: [
+      "Setiap perjalanan memiliki awal.",
+      "Dari pertemuan sederhana,",
+      "tumbuh doa dan harapan.",
+      "",
+      "Kini kami melangkah",
+      "menuju hari bahagia."
+    ]
+  },
+  tanggal: {
+    title: "📅 HARI & TANGGAL",
+    lines: [
+      "Sabtu, 12 Juli 2025",
+      "",
+      "Akad Nikah  : 08.00 WIB",
+      "Resepsi     : 11.00 WIB",
+      "",
+      "Dress code: Pastel / Formal"
+    ]
+  },
+  acara: {
+    title: "🎉 RANGKAIAN ACARA",
+    lines: [
+      "08.00 WIB - Akad Nikah",
+      "10.00 WIB - Sesi Foto",
+      "11.00 WIB - Resepsi",
+      "13.00 WIB - Ramah Tamah",
+      "",
+      "Mohon doa restu."
+    ]
+  },
+  lokasi: {
+    title: "📍 LOKASI",
+    lines: [
+      "GRAND BALLROOM SAKURA",
+      "Jl. Mawar Indah No. 25",
+      "Jakarta Selatan",
+      "",
+      "Silakan lanjut ke kanan",
+      "untuk membuka undangan utama."
+    ]
+  },
+  ucapan: {
+    title: "💌 UCAPAN & DOA",
+    lines: [
+      "\"Barakallahu lakuma",
+      " wa baraka 'alaikuma",
+      " wa jama'a bainakuma",
+      " fi khair\"",
+      "",
+      "Kami tunggu kehadiran Anda!"
+    ]
+  }
+};
+
+// =======================
+// CANVAS SETUP
+// =======================
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+
+const VIEW_W = 960;
+const VIEW_H = 540;
+const GROUND_Y = VIEW_H - 92;
+
+canvas.width = VIEW_W;
+canvas.height = VIEW_H;
+
+// =======================
+// WORLD / STAGE
+// =======================
+const STAGES = [
+  {
+    name: "STAGE 1",
+    label: "AWAL CERITA",
+    worldW: 2200,
+    skyTop: "#09092f",
+    skyBottom: "#24245c",
+    groundTop: "#1b4d27",
+    groundBottom: "#082011",
+    objects: [
+      { x: 360, type: "mempelai", label: "💍", color: "#e03060", glowColor: "#ff6090" },
+      { x: 1220, type: "kisah", label: "💕", color: "#8a2be2", glowColor: "#bb66ff" }
+    ]
+  },
+  {
+    name: "STAGE 2",
+    label: "HARI BAHAGIA",
+    worldW: 2400,
+    skyTop: "#061530",
+    skyBottom: "#173b69",
+    groundTop: "#245022",
+    groundBottom: "#0b2210",
+    objects: [
+      { x: 470, type: "tanggal", label: "📅", color: "#1e6dcc", glowColor: "#4499ff" },
+      { x: 1420, type: "acara", label: "🎉", color: "#cc8a1e", glowColor: "#ffd166" }
+    ]
+  },
+  {
+    name: "STAGE 3",
+    label: "MENUJU UNDANGAN",
+    worldW: 2500,
+    skyTop: "#17062c",
+    skyBottom: "#3d1c58",
+    groundTop: "#184d3a",
+    groundBottom: "#071f19",
+    objects: [
+      { x: 520, type: "lokasi", label: "📍", color: "#2a8a3a", glowColor: "#44cc55" },
+      { x: 1540, type: "ucapan", label: "💌", color: "#d12f6a", glowColor: "#ff8fb3" }
+    ]
+  }
+];
+
+function getStage() {
+  return STAGES[stageIndex];
+}
+
+function getStageObjects() {
+  return getStage().objects.map(obj => ({
+    ...obj,
+    y: GROUND_Y - 72,
+    w: 64,
+    h: 72
+  }));
+}
+
+// =======================
+// INPUT STATE & AUDIO
+// =======================
+const keys = { left: false, right: false };
+let audioCtx = null;
+
+// Initialization of beautiful Web Audio retro synthethizer
+function initAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playTone(freq, type, duration, volume = 0.08) {
+  if (!audioCtx) return;
+  try {
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+    const osc = audioCtx.createOscillator();
+    const gainNode = audioCtx.createGain();
+
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+    gainNode.gain.setValueAtTime(volume, audioCtx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+
+    osc.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  } catch (e) {
+    console.log("Audio play error", e);
+  }
+}
+
+function soundSelect() {
+  playTone(523.25, 'sine', 0.08, 0.08); // C5
+  setTimeout(() => playTone(659.25, 'sine', 0.12, 0.08), 80); // E5
+}
+
+function soundStageClear() {
+  const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+  notes.forEach((freq, idx) => {
+    setTimeout(() => {
+      playTone(freq, 'sine', 0.25, 0.12);
+    }, idx * 120);
+  });
+}
+
+function soundIntro() {
+  const melody = [392.00, 523.25, 659.25, 783.99, 659.25, 783.99, 1046.50];
+  melody.forEach((freq, idx) => {
+    setTimeout(() => {
+      playTone(freq, 'triangle', 0.18, 0.08);
+    }, idx * 100);
+  });
+}
+
+// Keyboard Listeners
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft') keys.left = true;
+  if (e.key === 'ArrowRight') keys.right = true;
+
+  if (e.key === 'Enter' || e.key === ' ') {
+    e.preventDefault();
+    initAudio();
+    handleEnter();
+  }
+
+  if (e.key === 'Escape') {
+    closeDialog();
+  }
+});
+
+document.addEventListener('keyup', e => {
+  if (e.key === 'ArrowLeft') keys.left = false;
+  if (e.key === 'ArrowRight') keys.right = false;
+});
+
+// =======================
+// PLAYER STATE
+// =======================
+const player = {
+  x: 90,
+  y: GROUND_Y - 72,
+  w: 42,
+  h: 72,
+  vx: 0,
+  vy: 0,
+  onGround: false,
+  facing: 1,
+  frame: 0,
+  frameTimer: 0,
+  walking: false
+};
+
+const GRAVITY = 0.8;
+const SPEED = 5.2;
+
+let cameraX = 0;
+let stageIndex = 0;
+let nearObject = null;
+let dialogOpen = false;
+let finalOpen = false;
+let transitioning = false;
+let tick = 0;
+let gameStarted = false;
+
+// Particles
+const particles = [];
+
+// =======================
+// DIALOG SYSTEM
+// =======================
+let typingText = "";
+let typingFull = "";
+let typingIdx = 0;
+let typingTimer = 0;
+
+function openDialog(obj) {
+  const info = INFO[obj.type];
+  if (!info) return;
+
+  keys.left = false;
+  keys.right = false;
+
+  document.getElementById('dlg-header').textContent = info.title;
+
+  typingFull = info.lines.join('\n');
+  typingText = "";
+  typingIdx = 0;
+  typingTimer = 0;
+
+  document.getElementById('dlg-body').textContent = "";
+  document.getElementById('dialog').style.display = 'block';
+
+  document.body.classList.add('dialog-open');
+  dialogOpen = true;
+}
+
+function closeDialog() {
+  document.getElementById('dialog').style.display = 'none';
+  document.body.classList.remove('dialog-open');
+  dialogOpen = false;
+}
+
+function handleEnter() {
+  if (finalOpen || transitioning) return;
+
+  if (dialogOpen) {
+    if (typingIdx < typingFull.length) {
+      typingText = typingFull;
+      typingIdx = typingFull.length;
+      document.getElementById('dlg-body').textContent = typingText;
+    } else {
+      closeDialog();
+    }
+    return;
+  }
+
+  if (nearObject) {
+    openDialog(nearObject);
+    soundSelect();
+  }
+}
+
+function updateTyping() {
+  if (!dialogOpen) return;
+
+  if (typingIdx < typingFull.length) {
+    typingTimer++;
+    if (typingTimer > 1) {
+      typingText += typingFull[typingIdx];
+      typingIdx++;
+      typingTimer = 0;
+      document.getElementById('dlg-body').textContent = typingText;
+    }
+  }
+}
+
+// =======================
+// PHYSICS & COLLISION
+// =======================
+function updatePlayer() {
+  if (dialogOpen || finalOpen || transitioning) {
+    player.vx = 0;
+    player.walking = false;
+    return;
+  }
+
+  const stage = getStage();
+
+  if (keys.left && !keys.right) {
+    player.vx = -SPEED;
+    player.facing = -1;
+  } else if (keys.right && !keys.left) {
+    player.vx = SPEED;
+    player.facing = 1;
+  } else {
+    player.vx = 0;
+  }
+
+  player.walking = Math.abs(player.vx) > 0;
+
+  player.vy += GRAVITY;
+  player.x += player.vx;
+  player.y += player.vy;
+
+  player.x = Math.max(0, Math.min(stage.worldW - player.w, player.x));
+
+  if (player.y + player.h >= GROUND_Y) {
+    player.y = GROUND_Y - player.h;
+    player.vy = 0;
+    player.onGround = true;
+  } else {
+    player.onGround = false;
+  }
+
+  // Animate walking
+  if (player.walking && player.onGround) {
+    player.frameTimer++;
+    if (player.frameTimer > 6) {
+      player.frame = (player.frame + 1) % 4;
+      player.frameTimer = 0;
+    }
+  } else {
+    player.frame = 0;
+  }
+
+  // Next stage trigger
+  if (player.x + player.w >= stage.worldW - 10) {
+    goToNextStage();
+  }
+}
+
+function updateCamera() {
+  const stage = getStage();
+  const target = player.x + player.w / 2 - VIEW_W / 2;
+  const maxCam = Math.max(0, stage.worldW - VIEW_W);
+  const clamped = Math.max(0, Math.min(maxCam, target));
+  cameraX += (clamped - cameraX) * 0.12;
+}
+
+function checkNearObject() {
+  nearObject = null;
+  if (dialogOpen || finalOpen) return;
+
+  const objects = getStageObjects();
+  for (const obj of objects) {
+    const cx = player.x + player.w / 2;
+    const ocx = obj.x + obj.w / 2;
+
+    if (
+      Math.abs(cx - ocx) < 85 &&
+      Math.abs((player.y + player.h) - (obj.y + obj.h)) < 50
+    ) {
+      nearObject = obj;
+      break;
+    }
+  }
+}
+
+// =======================
+// STAGE NAVIGATION
+// =======================
+function showStageToast(text) {
+  const toast = document.getElementById('stage-toast');
+  toast.innerHTML = text;
+  toast.classList.add('show');
+  setTimeout(() => {
+    toast.classList.remove('show');
+  }, 1600);
+}
+
+function resetStage(showToast = true) {
+  const stage = getStage();
+
+  player.x = 90;
+  player.y = GROUND_Y - player.h;
+  player.vx = 0;
+  player.vy = 0;
+  player.facing = 1;
+  player.walking = false;
+
+  cameraX = 0;
+  nearObject = null;
+  closeDialog();
+
+  document.getElementById('hud-stage').textContent = `${stage.name} — ${stage.label}`;
+  if (showToast) {
+    showStageToast(`${stage.name}<br>${stage.label}`);
+  }
+}
+
+function goToNextStage() {
+  if (transitioning || finalOpen) return;
+
+  transitioning = true;
+  keys.left = false;
+  keys.right = false;
+
+  if (stageIndex < STAGES.length - 1) {
+    showStageToast("MEMASUKI GERBANG...");
+    soundStageClear();
+    setTimeout(() => {
+      stageIndex++;
+      resetStage(true);
+      transitioning = false;
+    }, 1200);
+  } else {
+    showStageToast("MEMBUKA UNDANGAN...");
+    soundStageClear();
+    setTimeout(() => {
+      transitioning = false;
+      showFinalInvitation();
+    }, 1200);
+  }
+}
+
+function showFinalInvitation() {
+  finalOpen = true;
+  keys.left = false;
+  keys.right = false;
+  closeDialog();
+  document.getElementById('final-card').style.display = 'flex';
+}
+
+function replayGame() {
+  finalOpen = false;
+  stageIndex = 0;
+  document.getElementById('final-card').style.display = 'none';
+  resetStage(true);
+}
+
+// =======================
+// PARTICLE EFFECTS
+// =======================
+function createSparkle(x, y) {
+  particles.push({
+    x, y,
+    vx: (Math.random() - 0.5) * 1.5,
+    vy: -Math.random() * 1.5 - 0.5,
+    size: Math.random() * 3 + 2,
+    color: '#FFD700',
+    alpha: 1,
+    life: 1,
+    decay: Math.random() * 0.03 + 0.015
+  });
+}
+
+function createPetal() {
+  const stage = getStage();
+  particles.push({
+    x: cameraX + Math.random() * VIEW_W + 100,
+    y: -20,
+    vx: -Math.random() * 1.2 - 0.6,
+    vy: Math.random() * 1 + 1,
+    size: Math.random() * 5 + 3,
+    color: stageIndex === 1 ? '#ffb3cc' : '#e9e9ff', 
+    alpha: 0.8,
+    life: 1,
+    decay: 0.002,
+    type: 'petal',
+    angle: Math.random() * Math.PI,
+    spin: (Math.random() - 0.5) * 0.04
+  });
+}
+
+function updateAndDrawParticles() {
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx;
+    p.y += p.vy;
+    p.life -= p.decay;
+
+    if (p.type === 'petal') {
+      p.angle += p.spin;
+      p.x += Math.sin(tick * 0.02 + p.x * 0.01) * 0.25;
+    }
+
+    if (p.life <= 0) {
+      particles.splice(i, 1);
+      continue;
+    }
+
+    ctx.save();
+    ctx.globalAlpha = p.alpha * p.life;
+    ctx.fillStyle = p.color;
+
+    if (p.type === 'petal') {
+      ctx.translate(p.x - cameraX, p.y);
+      ctx.rotate(p.angle);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, p.size, p.size * 0.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillRect(p.x - cameraX - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    }
+    ctx.restore();
+  }
+}
+
+// =======================
+// GRAPHICS DRAWING (CANVAS)
+// =======================
+function drawPlayer(ctx, px, py, pw, ph, facing, frame, walking) {
+  ctx.save();
+  
+  // Flip character according to movement direction
+  if (facing === -1) {
+    ctx.translate(px + pw / 2, 0);
+    ctx.scale(-1, 1);
+    ctx.translate(-(px + pw / 2), 0);
+  }
+
+  // Shadow bottom
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+  ctx.beginPath();
+  ctx.ellipse(px + pw / 2, py + ph - 2, pw * 0.65, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  let bob = 0;
+  if (walking) {
+    bob = Math.sin(frame * Math.PI / 2) * 3;
+  }
+
+  // -------------------------
+  // GROOM (Raka) - Left Side
+  // -------------------------
+  let gx = px + 4;
+  let gy = py + bob;
+  let gw = 18;
+  
+  // Groom Head & Hair
+  ctx.fillStyle = '#4a3319'; // Brown hair
+  ctx.fillRect(gx + 2, gy, 14, 12);
+  ctx.fillStyle = '#ffd1a9'; // Skin
+  ctx.fillRect(gx + 3, gy + 8, 12, 10);
+  ctx.fillStyle = '#4a3319';
+  ctx.fillRect(gx + 2, gy + 8, 2, 4);
+  // Eyes
+  ctx.fillStyle = '#222';
+  ctx.fillRect(gx + 9, gy + 11, 2, 3);
+  
+  // Groom Tuxedo
+  ctx.fillStyle = '#111122'; // Dark Suit
+  ctx.fillRect(gx + 1, gy + 18, 16, 32);
+  ctx.fillStyle = '#ffffff'; // White shirt inner
+  ctx.beginPath();
+  ctx.moveTo(gx + 6, gy + 18);
+  ctx.lineTo(gx + 11, gy + 18);
+  ctx.lineTo(gx + 8.5, gy + 25);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#e03060'; // Red tie bow
+  ctx.fillRect(gx + 7, gy + 19, 4, 3);
+
+  // Groom Legs (Walk bounce)
+  let legLeftY = 0;
+  let legRightY = 0;
+  if (walking) {
+    legLeftY = Math.sin(frame * Math.PI) * 5;
+    legRightY = -Math.sin(frame * Math.PI) * 5;
+  }
+  ctx.fillStyle = '#111122'; // Left leg
+  ctx.fillRect(gx + 3, gy + 50, 4, 14 + legLeftY);
+  ctx.fillStyle = '#000000'; // Shoe left
+  ctx.fillRect(gx + 2, gy + 64 + legLeftY, 5, 4);
+
+  ctx.fillStyle = '#111122'; // Right leg
+  ctx.fillRect(gx + 11, gy + 50, 4, 14 + legRightY);
+  ctx.fillStyle = '#000000'; // Shoe right
+  ctx.fillRect(gx + 11, gy + 64 + legRightY, 5, 4);
+
+  // -------------------------
+  // BRIDE (Dinda) - Right Side
+  // -------------------------
+  let bx = px + 21;
+  let by = py - bob; // Cute offset bobbing movement
+  
+  // Bride Head & Long Hair
+  ctx.fillStyle = '#1f140e'; // Black-brown hair
+  ctx.fillRect(bx + 1, by - 2, 16, 20);
+  ctx.fillStyle = '#ffd1a9'; // Skin
+  ctx.fillRect(bx + 2, by + 6, 12, 10);
+  // Hair overlay front
+  ctx.fillStyle = '#1f140e';
+  ctx.fillRect(bx + 1, by + 1, 14, 6);
+  // Eyes
+  ctx.fillStyle = '#222';
+  ctx.fillRect(bx + 5, by + 10, 2, 3);
+  // Cute cheeks blush
+  ctx.fillStyle = '#ff99b3';
+  ctx.fillRect(bx + 2, by + 13, 2, 2);
+  ctx.fillRect(bx + 10, by + 13, 2, 2);
+
+  // Bride White Dress Gown
+  ctx.fillStyle = '#f8f8ff'; // Pure silk white
+  ctx.fillRect(bx + 1, by + 16, 14, 34);
+  // Dress flare structure
+  ctx.beginPath();
+  ctx.moveTo(bx + 1, by + 32);
+  ctx.lineTo(bx - 4, by + 51);
+  ctx.lineTo(bx + 19, by + 51);
+  ctx.lineTo(bx + 15, by + 32);
+  ctx.closePath();
+  ctx.fill();
+
+  // Veil
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+  ctx.fillRect(bx - 2, by + 2, 3, 25);
+  ctx.fillRect(bx + 15, by + 2, 3, 25);
+
+  // Rose Crown
+  ctx.fillStyle = '#e03060';
+  ctx.fillRect(bx + 4, by - 4, 2, 2);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(bx + 6, by - 5, 4, 2);
+  ctx.fillStyle = '#e03060';
+  ctx.fillRect(bx + 10, by - 4, 2, 2);
+
+  // Bride Feet
+  ctx.fillStyle = '#ffd1a9';
+  ctx.fillRect(bx + 4, by + 51, 3, 9 + legRightY);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(bx + 3, by + 60 + legRightY, 4, 3);
+
+  ctx.fillStyle = '#ffd1a9';
+  ctx.fillRect(bx + 9, by + 51, 3, 9 + legLeftY);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(bx + 9, by + 60 + legLeftY, 4, 3);
+
+  ctx.restore();
+}
+
+function drawBackground(stage) {
+  // Stars drawing with slow twinkling animation
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+  for (let i = 0; i < 28; i++) {
+    const starX = (i * 123 + 45) % VIEW_W;
+    const starY = (i * 91 + 15) % (GROUND_Y - 70);
+    const blink = Math.sin(tick * 0.04 + i) * 0.5 + 0.5;
+    if (blink > 0.15) {
+      ctx.fillRect(starX, starY, blink * 3.5, blink * 3.5);
+    }
+  }
+
+  // Giant Romantic Moon
+  if (stageIndex === 0 || stageIndex === 2) {
+    const moonX = VIEW_W * 0.78 - cameraX * 0.06;
+    const moonY = 85;
+
+    // Glowing halo
+    ctx.fillStyle = 'rgba(255, 223, 112, 0.05)';
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, 70, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#FFF2B2';
+    ctx.beginPath();
+    ctx.arc(moonX, moonY, 42, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Subtle craters
+    ctx.fillStyle = '#E3C985';
+    ctx.beginPath();
+    ctx.arc(moonX - 14, moonY - 12, 8, 0, Math.PI * 2);
+    ctx.arc(moonX + 16, moonY + 14, 11, 0, Math.PI * 2);
+    ctx.arc(moonX + 6, moonY - 18, 5, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (stageIndex === 1) {
+    // Beautiful sunset skyline stage 2
+    const sunX = VIEW_W * 0.5 - cameraX * 0.06;
+    const sunY = GROUND_Y;
+
+    const sunGlow = ctx.createRadialGradient(sunX, sunY, 15, sunX, sunY, 130);
+    sunGlow.addColorStop(0, 'rgba(255, 112, 144, 0.9)');
+    sunGlow.addColorStop(0.35, 'rgba(255, 160, 96, 0.5)');
+    sunGlow.addColorStop(1, 'rgba(255, 220, 0, 0)');
+    ctx.fillStyle = sunGlow;
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 130, Math.PI, 0);
+    ctx.fill();
+
+    ctx.fillStyle = '#FF7B72';
+    ctx.beginPath();
+    ctx.arc(sunX, sunY, 48, Math.PI, 0);
+    ctx.fill();
+  }
+
+  // Layer 1 Hills (Parallax Speed: 0.15)
+  const layer1X = -(cameraX * 0.15) % VIEW_W;
+  ctx.fillStyle = stageIndex === 0 ? '#1b1b4a' : (stageIndex === 1 ? '#2c2c5c' : '#14253a');
+  for (let offset = -VIEW_W; offset < VIEW_W * 2; offset += VIEW_W) {
+    const x = layer1X + offset;
+    ctx.beginPath();
+    ctx.moveTo(x, GROUND_Y);
+    ctx.lineTo(x + VIEW_W * 0.28, GROUND_Y - 125);
+    ctx.lineTo(x + VIEW_W * 0.52, GROUND_Y - 75);
+    ctx.lineTo(x + VIEW_W * 0.78, GROUND_Y - 155);
+    ctx.lineTo(x + VIEW_W, GROUND_Y);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Layer 2 Trees & Lights (Parallax Speed: 0.4)
+  const layer2X = -(cameraX * 0.4) % VIEW_W;
+  ctx.fillStyle = stageIndex === 0 ? '#12301b' : (stageIndex === 1 ? '#1a401c' : '#103d2e');
+  for (let offset = -VIEW_W; offset < VIEW_W * 2; offset += VIEW_W) {
+    const x = layer2X + offset;
+    for (let tx = 50; tx < VIEW_W; tx += 190) {
+      const treeX = x + tx;
+      // Trunk
+      ctx.fillStyle = '#1e1105';
+      ctx.fillRect(treeX - 4, GROUND_Y - 45, 8, 45);
+      // Leaves
+      ctx.fillStyle = stageIndex === 1 ? '#e05275' : '#1d5e32'; // Pink sakura trees for Stage 2
+      ctx.beginPath();
+      ctx.arc(treeX, GROUND_Y - 55, 24, 0, Math.PI * 2);
+      ctx.arc(treeX - 16, GROUND_Y - 45, 17, 0, Math.PI * 2);
+      ctx.arc(treeX + 16, GROUND_Y - 45, 17, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+}
+
+function drawObjects() {
+  const objects = getStageObjects();
+  const t = tick * 0.05;
+
+  objects.forEach(obj => {
+    const screenX = obj.x - cameraX;
+    if (screenX + obj.w < -60 || screenX > VIEW_W + 60) return;
+
+    // Golden pedestal
+    ctx.fillStyle = '#8B6914';
+    ctx.fillRect(screenX + 8, obj.y + obj.h - 12, obj.w - 16, 12);
+    ctx.fillStyle = '#FFD700';
+    ctx.fillRect(screenX + 12, obj.y + obj.h - 16, obj.w - 24, 4);
+
+    // Glowing animation aura
+    ctx.save();
+    ctx.shadowColor = obj.glowColor;
+    ctx.shadowBlur = 18 + Math.sin(tick * 0.1) * 7;
+
+    // Bobbing emoji label
+    const bobY = Math.sin(t) * 9;
+    ctx.font = '36px "Press Start 2P", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(obj.label, screenX + obj.w / 2, obj.y + obj.h / 2 - 12 + bobY);
+    ctx.restore();
+
+    // Spawn tiny golden sparkles occasionally
+    if (tick % 15 === 0) {
+      createSparkle(obj.x + Math.random() * obj.w, obj.y + obj.h / 2 + bobY);
+    }
+
+    // Near range interaction prompt
+    if (nearObject && nearObject.x === obj.x) {
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = '#000000';
+      ctx.lineWidth = 4;
+      ctx.font = '10px "Press Start 2P"';
+      ctx.textAlign = 'center';
+      
+      const promptText = "TEKAN ENTER / TAP";
+      const hoverY = obj.y - 32 + Math.sin(tick * 0.12) * 3;
+      ctx.strokeText(promptText, screenX + obj.w / 2, hoverY);
+      ctx.fillText(promptText, screenX + obj.w / 2, hoverY);
+      ctx.restore();
+    }
+  });
+}
+
+function drawSignposts(stage) {
+  ctx.save();
+  ctx.font = '8px "Press Start 2P"';
+  ctx.textAlign = 'center';
+
+  // Start signpost on the left
+  if (cameraX < 450) {
+    const signX = 150 - cameraX;
+    // Post
+    ctx.fillStyle = '#7a4e23';
+    ctx.fillRect(signX - 4, GROUND_Y - 60, 8, 60);
+    // Board
+    ctx.fillStyle = '#b3783e';
+    ctx.fillRect(signX - 45, GROUND_Y - 78, 90, 24);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(signX - 45, GROUND_Y - 78, 90, 24);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText("MULAI ➔", signX, GROUND_Y - 63);
+  }
+
+  // Next Stage / Gate Signpost on the right
+  const exitSignX = (stage.worldW - 160) - cameraX;
+  if (exitSignX > -100 && exitSignX < VIEW_W + 100) {
+    // Post
+    ctx.fillStyle = '#7a4e23';
+    ctx.fillRect(exitSignX - 4, GROUND_Y - 60, 8, 60);
+    // Board
+    ctx.fillStyle = '#b3783e';
+    ctx.fillRect(exitSignX - 55, GROUND_Y - 78, 110, 24);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(exitSignX - 55, GROUND_Y - 78, 110, 24);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillText("STAGE ➔", exitSignX, GROUND_Y - 63);
+  }
+  ctx.restore();
+}
+
+function draw() {
+  const stage = getStage();
+
+  // Clear background
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, VIEW_H);
+  skyGrad.addColorStop(0, stage.skyTop);
+  skyGrad.addColorStop(1, stage.skyBottom);
+  ctx.fillStyle = skyGrad;
+  ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+
+  // Parallax layers
+  drawBackground(stage);
+
+  // Ground rendering
+  const groundGrad = ctx.createLinearGradient(0, GROUND_Y, 0, VIEW_H);
+  groundGrad.addColorStop(0, stage.groundTop);
+  groundGrad.addColorStop(1, stage.groundBottom);
+  ctx.fillStyle = groundGrad;
+  ctx.fillRect(0, GROUND_Y, VIEW_W, VIEW_H - GROUND_Y);
+
+  // Retro grassy tile border
+  ctx.fillStyle = stage.groundTop;
+  for (let x = 0; x < VIEW_W; x += 16) {
+    const gridShift = (Math.floor((x + cameraX) / 16) % 2 === 0) ? 5 : 0;
+    ctx.fillRect(x, GROUND_Y - gridShift, 16, gridShift);
+  }
+
+  // Interactive Objects & Signposts
+  drawObjects();
+  drawSignposts(stage);
+
+  // Particles
+  updateAndDrawParticles();
+
+  // Draw Cute Walking Player
+  drawPlayer(ctx, player.x - cameraX, player.y, player.w, player.h, player.facing, player.frame, player.walking);
+}
+
+// =======================
+// MOBILE INPUT BINDINGS
+// =======================
+const btnLeft = document.getElementById('btn-left');
+const btnRight = document.getElementById('btn-right');
+const btnEnter = document.getElementById('btn-enter');
+
+function setupMobileControls() {
+  const triggerLeftStart = (e) => {
+    e.preventDefault();
+    keys.left = true;
+    btnLeft.classList.add('is-pressed');
+    initAudio();
+  };
+  const triggerLeftEnd = (e) => {
+    e.preventDefault();
+    keys.left = false;
+    btnLeft.classList.remove('is-pressed');
+  };
+
+  const triggerRightStart = (e) => {
+    e.preventDefault();
+    keys.right = true;
+    btnRight.classList.add('is-pressed');
+    initAudio();
+  };
+  const triggerRightEnd = (e) => {
+    e.preventDefault();
+    keys.right = false;
+    btnRight.classList.remove('is-pressed');
+  };
+
+  const triggerEnterStart = (e) => {
+    e.preventDefault();
+    btnEnter.classList.add('is-pressed');
+    handleEnter();
+    initAudio();
+  };
+  const triggerEnterEnd = (e) => {
+    e.preventDefault();
+    btnEnter.classList.remove('is-pressed');
+  };
+
+  // Touch Events
+  btnLeft.addEventListener('touchstart', triggerLeftStart, { passive: false });
+  btnLeft.addEventListener('touchend', triggerLeftEnd, { passive: false });
+  btnLeft.addEventListener('touchcancel', triggerLeftEnd, { passive: false });
+
+  btnRight.addEventListener('touchstart', triggerRightStart, { passive: false });
+  btnRight.addEventListener('touchend', triggerRightEnd, { passive: false });
+  btnRight.addEventListener('touchcancel', triggerRightEnd, { passive: false });
+
+  btnEnter.addEventListener('touchstart', triggerEnterStart, { passive: false });
+  btnEnter.addEventListener('touchend', triggerEnterEnd, { passive: false });
+
+  // Mouse fallback events (for desktop simulations)
+  btnLeft.addEventListener('mousedown', triggerLeftStart);
+  btnLeft.addEventListener('mouseup', triggerLeftEnd);
+  btnLeft.addEventListener('mouseleave', triggerLeftEnd);
+
+  btnRight.addEventListener('mousedown', triggerRightStart);
+  btnRight.addEventListener('mouseup', triggerRightEnd);
+  btnRight.addEventListener('mouseleave', triggerRightEnd);
+
+  btnEnter.addEventListener('mousedown', triggerEnterStart);
+  btnEnter.addEventListener('mouseup', triggerEnterEnd);
+}
+
+// Click Directly on Canvas Objects detection
+canvas.addEventListener('click', (e) => {
+  initAudio();
+  if (finalOpen || transitioning) return;
+
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = VIEW_W / rect.width;
+  const scaleY = VIEW_H / rect.height;
+  const clickX = (e.clientX - rect.left) * scaleX;
+  const clickY = (e.clientY - rect.top) * scaleY;
+
+  const worldClickX = clickX + cameraX;
+  const objects = getStageObjects();
+
+  for (const obj of objects) {
+    if (
+      worldClickX >= obj.x - 24 && worldClickX <= obj.x + obj.w + 24 &&
+      clickY >= obj.y - 24 && clickY <= obj.y + obj.h + 24
+    ) {
+      nearObject = obj;
+      openDialog(obj);
+      return;
+    }
+  }
+
+  if (dialogOpen) {
+    handleEnter();
+  }
+});
+
+document.getElementById('dialog').addEventListener('click', () => {
+  initAudio();
+  handleEnter();
+});
+
+// =======================
+// GAME LOOP
+// =======================
+function gameLoop() {
+  if (!gameStarted) {
+    requestAnimationFrame(gameLoop);
+    return;
+  }
+
+  tick++;
+
+  // Drift beautiful wedding cherry blossom petals
+  if (tick % 45 === 0) {
+    createPetal();
+  }
+
+  updatePlayer();
+  checkNearObject();
+  updateCamera();
+  updateTyping();
+
+  draw();
+
+  requestAnimationFrame(gameLoop);
+}
+
+// =======================
+// INITIALIZATION
+// =======================
+window.onload = function () {
+  setupMobileControls();
+
+  // Title Screen button Start
+  document.getElementById('startBtn').addEventListener('click', () => {
+    initAudio();
+    document.getElementById('title-screen').style.display = 'none';
+    document.getElementById('game-wrap').style.display = 'flex';
+    gameStarted = true;
+    resetStage(true);
+    setTimeout(soundIntro, 200);
+  });
+
+  // Replay Game button
+  document.getElementById('replayBtn').addEventListener('click', () => {
+    initAudio();
+    replayGame();
+    setTimeout(soundIntro, 150);
+  });
+
+  // Start Animation
+  requestAnimationFrame(gameLoop);
+};
+</script>
+
+</body>
+</html>
